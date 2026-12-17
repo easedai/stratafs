@@ -4,7 +4,7 @@ This page covers the dev loop: setup, tests, code style, and where to drop new p
 
 ## Prerequisites
 
-- **Go 1.24+** — [Download Go](https://golang.org/dl/)
+- **Go 1.25+** — [Download Go](https://golang.org/dl/)
 - **ONNX Runtime** — required for the embedding pipeline. See below.
 - **SQLite with FTS5** — already shipped on modern systems. Build with `-tags fts5`.
 - **A C compiler** — for the SQLite extensions.

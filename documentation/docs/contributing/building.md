@@ -4,7 +4,7 @@ Practical detail for getting a working binary out of a checkout.
 
 ## Hard requirements
 
-- Go 1.24+
+- Go 1.25+
 - A C compiler (`gcc`, `clang`, or `mingw-w64` on Windows)
 - SQLite headers (usually bundled with the C toolchain)
 - ONNX Runtime — see below

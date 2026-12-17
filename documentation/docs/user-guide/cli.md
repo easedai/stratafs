@@ -92,3 +92,7 @@ Print the current StrataFS version and build time, then exit.
 | `1` | Generic error (config invalid, source unreachable, etc.). |
 | `2` | Usage error (bad flags). |
 | `130` | Interrupted (`Ctrl-C`). |
+
+## `stratafs mcp`
+
+Connect a stdio MCP client to the running local StrataFS daemon. See the [MCP setup guide](../ai-integration/mcp.md) for client configurations and tools.

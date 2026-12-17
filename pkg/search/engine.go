@@ -9,19 +9,25 @@ import (
 	"time"
 
 	"github.com/neul-labs/stratafs/pkg/database"
-	"github.com/neul-labs/stratafs/pkg/embeddings"
 )
+
+// Embedder supplies model information and query vectors for the search indexes.
+type Embedder interface {
+	GetDimension() int
+	GetModelName() string
+	Embed(string) ([]float32, error)
+}
 
 // Engine provides hybrid search capabilities
 type Engine struct {
 	databases     map[string]*database.DB
 	vectorIndexes map[string]*VectorIndex // Per-directory vector indexes
-	embedder      *embeddings.Embedder
+	embedder      Embedder
 	ftsAvailable  map[string]bool // Track FTS5 availability per database
 }
 
 // NewEngine creates a new search engine with per-directory vector indexes in shared databases
-func NewEngine(databases map[string]*database.DB, embedder *embeddings.Embedder) (*Engine, error) {
+func NewEngine(databases map[string]*database.DB, embedder Embedder) (*Engine, error) {
 	vectorIndexes := make(map[string]*VectorIndex)
 	ftsAvailable := make(map[string]bool)
 
@@ -54,6 +60,23 @@ func NewEngine(databases map[string]*database.DB, embedder *embeddings.Embedder)
 		embedder:      embedder,
 		ftsAvailable:  ftsAvailable,
 	}, nil
+}
+
+// SearchSource runs a query against one exact indexed source, or all sources
+// when source is empty. Restrict every index before ranking and pagination.
+func (e *Engine) SearchSource(source string, req *SearchRequest) (*SearchResponse, error) {
+	if source == "" {
+		return e.Search(req)
+	}
+	db, ok := e.databases[source]
+	if !ok {
+		return nil, fmt.Errorf("unknown source %q", source)
+	}
+	scoped := *e
+	scoped.databases = map[string]*database.DB{source: db}
+	scoped.vectorIndexes = map[string]*VectorIndex{source: e.vectorIndexes[source]}
+	scoped.ftsAvailable = map[string]bool{source: e.ftsAvailable[source]}
+	return scoped.Search(req)
 }
 
 // Search performs hybrid search based on the request
@@ -242,7 +265,7 @@ func (e *Engine) GetDocument(req *DocumentRequest) (*DocumentResponse, error) {
 			return nil, fmt.Errorf("either file_id or file_path must be specified")
 		}
 
-		if err != nil {
+		if err != nil || file == nil {
 			continue // Try next database
 		}
 

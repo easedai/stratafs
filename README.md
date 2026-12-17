@@ -6,7 +6,7 @@
 
 [![npm](https://img.shields.io/npm/v/stratafs.svg?logo=npm&label=npm)](https://www.npmjs.com/package/stratafs)
 [![PyPI](https://img.shields.io/pypi/v/stratafs.svg?logo=pypi&label=pypi)](https://pypi.org/project/stratafs/)
-[![Go Version](https://img.shields.io/badge/go-1.24-00ADD8?logo=go)](https://golang.org)
+[![Go Version](https://img.shields.io/badge/go-1.25-00ADD8?logo=go)](https://golang.org)
 [![License](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 [![CI](https://github.com/neul-labs/stratafs/actions/workflows/ci.yml/badge.svg)](https://github.com/neul-labs/stratafs/actions/workflows/ci.yml)
 [![Docker](https://img.shields.io/badge/docker-ghcr.io-blue?logo=docker)](https://github.com/neul-labs/stratafs/pkgs/container/stratafs)
@@ -280,18 +280,27 @@ for hit in r.json()["results"]:
     print(hit["file_path"], hit["relevance_score"])
 ```
 
-### MCP (any agent that speaks the protocol)
+### MCP
 
-```typescript
-const res = await fetch("http://localhost:8081/mcp/tools/call", {
-  method: "POST",
-  headers: { "Content-Type": "application/json" },
-  body: JSON.stringify({
-    tool: "search",
-    parameters: { query: "rate limiting", max_results: 5 }
-  }),
-});
+Start `stratafs serve` to index your configured sources. In another terminal, register the stdio command with Claude Code:
+
+```bash
+claude mcp add stratafs -- stratafs mcp
 ```
+
+For Claude Desktop or Cursor, add this entry to the MCP configuration:
+
+```json
+{ "mcpServers": { "stratafs": { "command": "stratafs", "args": ["mcp"] } } }
+```
+
+For VS Code, add this to `.vscode/mcp.json`:
+
+```json
+{ "servers": { "stratafs": { "type": "stdio", "command": "stratafs", "args": ["mcp"] } } }
+```
+
+MCP clients can also connect directly to `http://127.0.0.1:8081/mcp` with Streamable HTTP. Call `list_sources` to discover available indexes, `search` to find a file and `get_document` to read its indexed contents. The [MCP setup guide](documentation/docs/ai-integration/mcp.md) describes the available tools and resources.
 
 ### CLI
 

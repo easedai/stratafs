@@ -7,8 +7,10 @@ import (
 	"net"
 	"net/http"
 	"strconv"
+	"strings"
 	"sync"
 
+	sdk "github.com/modelcontextprotocol/go-sdk/mcp"
 	"github.com/neul-labs/stratafs/pkg/database"
 	"github.com/neul-labs/stratafs/pkg/search"
 )
@@ -38,7 +40,17 @@ func (mcp *ModelContextProtocol) Start() error {
 	mux := http.NewServeMux()
 
 	// Register MCP endpoints
-	mux.HandleFunc("/mcp", mcp.handleMCP)
+	native := mcp.nativeServer()
+	stream := sdk.NewStreamableHTTPHandler(func(*http.Request) *sdk.Server { return native }, nil)
+	mux.HandleFunc("/mcp", func(w http.ResponseWriter, r *http.Request) {
+		// Preserve the original REST discovery GET. MCP clients use an event
+		// stream for GET and JSON-RPC over POST.
+		if r.Method == http.MethodGet && !strings.Contains(r.Header.Get("Accept"), "text/event-stream") && r.Header.Get("Mcp-Session-Id") == "" {
+			mcp.handleMCP(w, r)
+			return
+		}
+		stream.ServeHTTP(w, r)
+	})
 	mux.HandleFunc("/mcp/search", mcp.handleUnifiedSearch)
 	mux.HandleFunc("/mcp/documents/", mcp.handleDocuments)
 	mux.HandleFunc("/mcp/resources", mcp.handleResources)
@@ -95,7 +107,7 @@ func (mcp *ModelContextProtocol) handleMCP(w http.ResponseWriter, r *http.Reques
 
 	response := map[string]interface{}{
 		"protocol": "mcp",
-		"version":  "1.0.0",
+		"version":  implementationVersion,
 		"capabilities": []string{
 			"search",
 			"resources",

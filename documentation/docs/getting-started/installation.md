@@ -80,7 +80,7 @@ cd stratafs
 make build
 ```
 
-Requires Go 1.24+, a C compiler (for the SQLite extension), and the ONNX Runtime. See [Contributing → Building](../contributing/building.md) for the long version.
+Requires Go 1.25+, a C compiler (for the SQLite extension), and the ONNX Runtime. See [Contributing → Building](../contributing/building.md) for the long version.
 
 ## Verify
 

@@ -1,19 +1,59 @@
 # Model Context Protocol
 
-StrataFS runs a [Model Context Protocol](https://modelcontextprotocol.io) server alongside the REST API. The MCP server reuses the same hybrid search engine, with response shapes trimmed for LLM context windows.
+Run `stratafs serve` with your sources configured. The daemon owns the indexes and embedding model. It serves MCP over Streamable HTTP at `http://127.0.0.1:8081/mcp` by default. For clients that launch a local process, `stratafs mcp` serves MCP over stdio and connects to that same daemon. Both commands use `server.mcp_port` (or `STRATAFS_MCP_PORT`); use the same `--config-dir` if your configuration lives outside `~/.stratafs`.
 
-Default port: `:8081` (`pkg/protocol/mcp.go`).
+## Connect a client
 
-## Endpoints
+### Claude Code
 
-The MCP server registers four routes:
+```bash
+claude mcp add stratafs -- stratafs mcp
+```
+
+### Claude Desktop and Cursor
+
+Add the following entry to your client's MCP configuration. Use an absolute path to the binary if the client cannot find `stratafs` on its PATH.
+
+```json
+{
+  "mcpServers": {
+    "stratafs": { "command": "stratafs", "args": ["mcp"] }
+  }
+}
+```
+
+### VS Code
+
+In `.vscode/mcp.json`:
+
+```json
+{
+  "servers": {
+    "stratafs": { "type": "stdio", "command": "stratafs", "args": ["mcp"] }
+  }
+}
+```
+
+## Tools and resources
+
+| Tool | Arguments | Result |
+| --- | --- | --- |
+| `list_sources` | None | Source paths and MCP resource URIs. |
+| `search` | Required `query`; optional `mode`, `limit`, and exact `source` path from `list_sources`. | Ranked matches from the index. The default mode is `hybrid`; use `fulltext` for keyword searches. |
+| `get_document` | Indexed `path` returned by search. | The document, indexed content, chunks and metadata. |
+
+Use `resources/list` to discover a source, then `resources/read` with its returned URI to retrieve its index statistics. To check the stdio connection interactively, run `npx @modelcontextprotocol/inspector stratafs mcp` with the daemon running.
+
+## Existing REST routes
+
+These HTTP routes on the same port remain available to existing REST clients:
 
 | Method | Path | Purpose |
 | --- | --- | --- |
 | `GET` | `/mcp` | Protocol version and advertised capabilities. |
 | `GET` / `POST` | `/mcp/search` | Search optimized for agent consumption. |
 | `GET` | `/mcp/documents/{path}` | Full-document retrieval. |
-| `GET` | `/mcp/resources` | List indexed sources as MCP resources. |
+| `GET` | `/mcp/resources` | List indexed sources as JSON entries. |
 
 ### `GET /mcp`
 
@@ -54,7 +94,7 @@ curl "http://localhost:8081/mcp/documents/docs/auth.md"
 
 ### `GET /mcp/resources`
 
-Enumerate the sources StrataFS is currently indexing as MCP resources. Each entry carries a `type`, `name`, and `path` so an agent can map the resource back to a search call.
+Enumerate the sources StrataFS is currently indexing as JSON entries. Each entry carries a `type`, `name`, and `path` so an agent can map the resource back to a search call.
 
 ```json
 {
@@ -63,46 +103,3 @@ Enumerate the sources StrataFS is currently indexing as MCP resources. Each entr
   ]
 }
 ```
-
-## Wiring it into an agent
-
-### Claude Desktop / Claude Code
-
-Run `stratafs serve` (which boots both the REST and MCP servers on `:8080` and `:8081`), then point your client at the running daemon's MCP endpoint via your client's HTTP-MCP bridge.
-
-There is no dedicated MCP-only flag today — `serve` always brings both servers up together. The two share state, so anything indexed via one is visible to the other.
-
-### Custom Python client
-
-```python
-import requests
-
-resp = requests.get(
-    "http://localhost:8081/mcp/search",
-    params={"q": "rate limiting", "limit": 5},
-    timeout=10,
-)
-for hit in resp.json()["results"]:
-    print(hit["file"], hit["score"])
-```
-
-### Custom TypeScript client
-
-```typescript
-const res = await fetch(
-  `http://localhost:8081/mcp/search?q=${encodeURIComponent("rate limiting")}&limit=5`,
-);
-const { results } = await res.json();
-results.forEach(r => console.log(r.file, r.score));
-```
-
-## When to prefer MCP over REST
-
-| Use case | API |
-| --- | --- |
-| Agent tool-use loop | **MCP** — designed for it. |
-| Application embedding | REST — richer filters, OpenAPI. |
-| One-off scripts | Either. REST is more familiar. |
-| Document retrieval inside an agent | MCP `/mcp/documents/{path}` keeps the conversation on one origin. |
-
-The two servers share state. Anything indexed via one is visible to the other.
