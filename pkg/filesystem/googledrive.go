@@ -440,7 +440,7 @@ func (fs *GoogleDriveFileSystem) GetChanges(ctx context.Context) ([]GoogleDriveC
 
 // MkdirAll is not supported for Google Drive (read-only)
 func (fs *GoogleDriveFileSystem) MkdirAll(path string, perm os.FileMode) error {
-	return fmt.Errorf("Google Drive filesystem is read-only")
+	return fmt.Errorf("the Google Drive filesystem is read-only")
 }
 
 // Join joins path elements

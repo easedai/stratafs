@@ -496,7 +496,7 @@ func (fs *JiraFileSystem) GetChanges(since time.Time) ([]JiraChange, error) {
 
 // MkdirAll is not supported for Jira (read-only)
 func (fs *JiraFileSystem) MkdirAll(path string, perm os.FileMode) error {
-	return fmt.Errorf("Jira filesystem is read-only")
+	return fmt.Errorf("the Jira filesystem is read-only")
 }
 
 // Join joins path elements

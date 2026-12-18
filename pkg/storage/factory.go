@@ -71,7 +71,7 @@ func (sf *StorageFactory) createHybridGCSFileSystem(source config.StorageSource)
 // createHybridAzureFileSystem creates a hybrid Azure filesystem with local caching
 func (sf *StorageFactory) createHybridAzureFileSystem(source config.StorageSource) (filesystem.FileSystem, error) {
 	if source.LocalCacheDir == "" {
-		return nil, fmt.Errorf("Azure source must have a local cache directory configured")
+		return nil, fmt.Errorf("the Azure source must have a local cache directory configured")
 	}
 
 	// Create the underlying Azure filesystem
@@ -120,7 +120,7 @@ func (sf *StorageFactory) createGCSFileSystem(source config.StorageSource) (file
 func (sf *StorageFactory) createAzureFileSystem(source config.StorageSource) (filesystem.FileSystem, error) {
 	container, ok := source.Credentials["container"].(string)
 	if !ok || container == "" {
-		return nil, fmt.Errorf("Azure source must specify container in credentials")
+		return nil, fmt.Errorf("the Azure source must specify container in credentials")
 	}
 
 	accountName, _ := source.Credentials["account_name"].(string)
@@ -189,7 +189,7 @@ func (sf *StorageFactory) validateGCSCredentials(source config.StorageSource) er
 func (sf *StorageFactory) validateAzureCredentials(source config.StorageSource) error {
 	container, ok := source.Credentials["container"].(string)
 	if !ok || container == "" {
-		return fmt.Errorf("Azure source must specify container")
+		return fmt.Errorf("the Azure source must specify container")
 	}
 
 	// Must have either connection_string or account_name + account_key
@@ -203,7 +203,7 @@ func (sf *StorageFactory) validateAzureCredentials(source config.StorageSource) 
 	}
 
 	if !hasAccountName || accountName == "" || !hasAccountKey || accountKey == "" {
-		return fmt.Errorf("Azure source must specify either connection_string or both account_name and account_key")
+		return fmt.Errorf("the Azure source must specify either connection_string or both account_name and account_key")
 	}
 
 	return nil
@@ -240,7 +240,7 @@ func (sf *StorageFactory) createSharePointFileSystem(source config.StorageSource
 // createGoogleDriveFileSystem creates a Google Drive filesystem
 func (sf *StorageFactory) createGoogleDriveFileSystem(source config.StorageSource) (filesystem.FileSystem, error) {
 	if source.LocalCacheDir == "" {
-		return nil, fmt.Errorf("Google Drive source must have a local cache directory configured")
+		return nil, fmt.Errorf("the Google Drive source must have a local cache directory configured")
 	}
 
 	credentialsFile, _ := source.Credentials["credentials_file"].(string)
@@ -248,7 +248,7 @@ func (sf *StorageFactory) createGoogleDriveFileSystem(source config.StorageSourc
 	folderID, _ := source.Credentials["folder_id"].(string)
 
 	if credentialsFile == "" {
-		return nil, fmt.Errorf("Google Drive source must specify credentials_file")
+		return nil, fmt.Errorf("the Google Drive source must specify credentials_file")
 	}
 
 	// Parse export formats if provided
@@ -276,7 +276,7 @@ func (sf *StorageFactory) createGoogleDriveFileSystem(source config.StorageSourc
 // createJiraFileSystem creates a Jira filesystem
 func (sf *StorageFactory) createJiraFileSystem(source config.StorageSource) (filesystem.FileSystem, error) {
 	if source.LocalCacheDir == "" {
-		return nil, fmt.Errorf("Jira source must have a local cache directory configured")
+		return nil, fmt.Errorf("the Jira source must have a local cache directory configured")
 	}
 
 	baseURL, _ := source.Credentials["base_url"].(string)
@@ -285,7 +285,7 @@ func (sf *StorageFactory) createJiraFileSystem(source config.StorageSource) (fil
 	jqlFilter, _ := source.Credentials["jql_filter"].(string)
 
 	if baseURL == "" || email == "" || apiToken == "" {
-		return nil, fmt.Errorf("Jira source must specify base_url, email, and api_token")
+		return nil, fmt.Errorf("the Jira source must specify base_url, email, and api_token")
 	}
 
 	// Parse projects
@@ -299,7 +299,7 @@ func (sf *StorageFactory) createJiraFileSystem(source config.StorageSource) (fil
 	}
 
 	if len(projects) == 0 {
-		return nil, fmt.Errorf("Jira source must specify at least one project")
+		return nil, fmt.Errorf("the Jira source must specify at least one project")
 	}
 
 	config := filesystem.JiraConfig{

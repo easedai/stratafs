@@ -23,32 +23,32 @@ func NewAzureFileSystem(container, prefix, accountName, accountKey, connectionSt
 		accountName:      accountName,
 		accountKey:       accountKey,
 		connectionString: connectionString,
-	}, fmt.Errorf("Azure filesystem not yet implemented - please use S3 or local storage")
+	}, fmt.Errorf("the Azure filesystem is not yet implemented - please use S3 or local storage")
 }
 
 // ReadFile placeholder
 func (afs *AzureFileSystem) ReadFile(name string) ([]byte, error) {
-	return nil, fmt.Errorf("Azure filesystem not implemented")
+	return nil, fmt.Errorf("the Azure filesystem is not implemented")
 }
 
 // Open placeholder
 func (afs *AzureFileSystem) Open(name string) (File, error) {
-	return nil, fmt.Errorf("Azure filesystem not implemented")
+	return nil, fmt.Errorf("the Azure filesystem is not implemented")
 }
 
 // Stat placeholder
 func (afs *AzureFileSystem) Stat(name string) (FileInfo, error) {
-	return nil, fmt.Errorf("Azure filesystem not implemented")
+	return nil, fmt.Errorf("the Azure filesystem is not implemented")
 }
 
 // Walk placeholder
 func (afs *AzureFileSystem) Walk(root string, walkFn WalkFunc) error {
-	return fmt.Errorf("Azure filesystem not implemented")
+	return fmt.Errorf("the Azure filesystem is not implemented")
 }
 
 // MkdirAll placeholder
 func (afs *AzureFileSystem) MkdirAll(path string, perm os.FileMode) error {
-	return fmt.Errorf("Azure filesystem not implemented")
+	return fmt.Errorf("the Azure filesystem is not implemented")
 }
 
 // Join joins any number of path elements into a single path

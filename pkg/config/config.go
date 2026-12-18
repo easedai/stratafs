@@ -501,7 +501,7 @@ func (c *Config) ValidateSource(source StorageSource) error {
 	case StorageTypeAzure:
 		// Validate Azure configuration
 		if source.Credentials["container"] == nil || source.Credentials["container"] == "" {
-			return fmt.Errorf("Azure source must specify container in credentials")
+			return fmt.Errorf("the Azure source must specify container in credentials")
 		}
 	default:
 		return fmt.Errorf("unsupported storage type: %s", source.Type)
